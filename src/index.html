@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>FITlab · 跑步数据编辑器</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg viewBox="0 0 40 38" width="37" height="36" fill="none"><path d="M3 29 15 7H37L33 14H19L11 29Z" fill="#55e3b2"/><path d="M16 29 22 18H31L25 29Z" fill="#fff"/></svg>FIT<span>lab</span></div>
+  <button id="add" class="primary"><i data-icon="plus"></i>导入 FIT 文件</button>
+  <input type="file" multiple accept=".fit,.FIT" id="files" hidden>
+  <div class="dropnote">支持多选，或将文件拖到这里</div>
+  <div class="library"><b>运动库 <small id="count"></small></b><label><i data-icon="filter"></i><select id="filter" aria-label="筛选运动类型"><option>全部</option><option>间歇跑</option><option>长距离</option><option>轻松跑</option><option>跑步机</option><option>已修改</option></select></label></div>
+  <nav id="activities" aria-label="运动列表"></nav>
+  <footer><button id="help"><i data-icon="help"></i>使用说明</button><div id="storage"><i data-icon="shield"></i><span>仅在本机保存</span></div></footer>
+</aside>
+<main>
+  <section id="start" hidden>
+    <div class="dropbox">
+      <i data-icon="upload"></i>
+      <h1>拖入你的 FIT 文件</h1>
+      <p>支持一次导入多次跑步，查看曲线、调整配速和记录血乳酸。</p>
+      <button id="browse" class="primary">选择 FIT 文件</button>
+      <small>文件仅在本机处理，原文件保持不变</small>
+    </div>
+  </section>
+  <div class="wrap" id="editor" hidden>
+    <header>
+      <div><div class="title"><h1 id="name"></h1><button id="type" title="查看识别依据并调整类型" aria-label="调整运动类型"><i data-icon="down"></i></button></div>
+      <div class="meta"><i data-icon="calendar"></i><span id="date"></span><span class="divider"></span><i data-icon="file"></i><span id="filename"></span></div></div>
+      <div class="actions"><button id="undo" title="撤销上次编辑" aria-label="撤销上次编辑"><i data-icon="undo"></i></button><button id="reset" title="恢复原始数据">还原</button>
+        <div class="export"><button id="download"><i data-icon="download"></i>导出 FIT</button><button id="more" aria-label="更多操作"><i data-icon="down"></i></button>
+          <div id="menu" hidden><button id="csv"><i data-icon="sheet"></i>导出 CSV</button><button id="remove"><i data-icon="trash"></i>从运动库移除</button></div>
+        </div>
+      </div>
+    </header>
+    <section class="card">
+      <div id="stats"></div>
+      <div class="chartHead"><h2>运动曲线</h2><div class="legend"><button id="showPace" aria-pressed="true"><em></em>配速 <small>min/km</small></button><button id="showHr" aria-pressed="true"><em></em>心率 <small>bpm</small></button></div></div>
+      <div class="plot"><canvas id="plot" role="img" aria-label="配速和心率随运动时间变化的曲线，点击定位对应行"></canvas><div id="tip" hidden></div></div>
+    </section>
+    <section class="card laps">
+      <div class="tableHead">
+        <div class="ht"><h2 id="editTitle">配速编辑</h2><span id="fastCount"></span><button id="toggleRest" aria-controls="rows" hidden><i data-icon="down"></i><span id="restText"></span></button></div>
+        <div class="tools"><div id="modes"><button id="groups">训练组</button><button id="raw">原始圈</button></div><button id="batch"><i data-icon="edit"></i><span id="batchText">批量改配速 / 速度</span></button></div>
+      </div>
+      <form id="fastRange" hidden novalidate>
+        <div class="quickFields">
+          <div class="rangeLimits"><strong>快跑</strong>第<input type="number" min="1" step="1" inputmode="numeric" id="fastFrom" aria-label="快跑起始组号">至<input type="number" min="1" step="1" inputmode="numeric" id="fastTo" aria-label="快跑结束组号">组</div>
+          <div class="rangeRates">
+            <label><input id="fastPace" data-field="pace" placeholder="分:秒" maxlength="7" aria-label="快跑目标配速" autocomplete="off"><span>/km</span></label>
+            <span aria-hidden="true">⇄</span>
+            <label><input id="fastSpeed" data-field="speed" inputmode="decimal" placeholder="速度" maxlength="14" aria-label="快跑目标速度 km/h" autocomplete="off"><span>km/h</span></label>
+          </div>
+          <button class="primary" id="applyFast" disabled>应用</button>
+        </div>
+        <div id="fastPreview" role="status"></div>
+      </form>
+      <div class="tableBox" id="segments"><table><thead><tr><th>行号</th><th id="stageTitle">阶段</th><th>用时</th><th>配速 <small>/km</small></th><th>速度 <small>km/h</small></th><th>距离 <small>km</small></th><th>心率 <small>bpm</small></th><th>步频 <small>spm</small></th><th>步幅 <small>m</small></th><th><span id="lacTitle">血乳酸</span> <small>mmol/L</small></th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="bottom"><i data-icon="info"></i><span>按回车确认配速或速度，自动重算距离和步幅。缺少有效步频时保留原步幅。血乳酸留空时不写入。</span></div>
+    </section>
+  </div>
+</main>
+<dialog id="modal"><form id="form"><div class="ht"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="content"></div><div class="modalButtons"><button type="button" id="cancel">取消</button><button class="primary" id="confirm">确定</button></div></form></dialog>
+<div id="drag" hidden>松开以导入 FIT 文件</div>
+<div id="toast" role="status" hidden></div>
+<script>/*ENGINE*/</script>
+<script>/*UI*/</script>
+</body>
+</html>

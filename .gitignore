@@ -1,0 +1,14 @@
+# Private activities, exports, and local credentials
+*.[fF][iI][tT]
+*.[fF][iI][tT].gz
+*.[cC][sS][vV]
+*.tcx
+*.gpx
+*.zip
+.env
+.env.*
+
+# Local tooling
+.DS_Store
+node_modules/
+*.log
