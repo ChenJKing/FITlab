@@ -1,4 +1,4 @@
-# FITlab · Treadmill FIT editor
+# FITlab — A treadmill FIT editor for runners.
 
 **🇺🇸 English** · [🇨🇳 简体中文](README.zh-CN.md)
 
