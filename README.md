@@ -10,6 +10,14 @@ FITlab runs in your browser. Your FIT files stay on your device. For offline use
 
 On first use, FITlab opens in Simplified Chinese if your browser language is Chinese, and in English otherwise. The button beside **Help** switches languages and remembers your preference.
 
+## Device Compatibility
+
+FITlab works with standard FIT activity files and is designed to be device-independent.
+
+Compatible devices may include Garmin, COROS, Suunto, and other fitness watches that support FIT export.
+
+Compatibility may vary depending on how each device records laps and intervals. Contributions and sample FIT files are welcome.
+
 ## Edit a run
 
 1. **Import** one or more single-run `.fit` files. Pick a run from the activity list. Click the chart to jump to the corresponding row.
