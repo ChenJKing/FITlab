@@ -1,6 +1,8 @@
 # FITlab 跑步数据编辑器
 
-双击 **FITlab.html** 即可离线使用，推荐用 Chrome 打开。运动库只显示自己导入的记录，空库时可直接拖入文件。网页没有网络请求，原文件不会被覆盖。
+[在线使用 FITlab](https://chenjking.github.io/FITlab/) · [下载离线版](https://github.com/ChenJKing/FITlab/raw/refs/heads/main/FITlab.html)
+
+双击 **FITlab.html** 即可离线使用，推荐用 Chrome 打开。运动库只显示自己导入的记录，空库时可直接拖入文件。FIT 文件在浏览器本地处理，不会上传或覆盖原文件。网页版与离线版的运动库不互通，切换前请先导出需要保留的修改。
 
 ## 编辑运动
 
@@ -38,7 +40,7 @@ node build.mjs
 node --test tests/core.cjs
 ```
 
-构建脚本将 src 的界面、样式与 FIT 读写逻辑合并到 FITlab.html。已安装 Chrome 和 Playwright 时，可运行 `node tests/ui.cjs` 在独立浏览器环境中验证导入、分段提速、乳酸定位、导出和撤销。可用环境变量 `PLAYWRIGHT_PATH` 指定 Playwright 模块的绝对路径。
+构建脚本将 src 的界面、样式与 FIT 读写逻辑合并到 FITlab.html，并同步生成 GitHub Pages 的 docs/index.html。已安装 Chrome 和 Playwright 时，可运行 `node tests/ui.cjs` 在独立浏览器环境中验证导入、分段提速、乳酸定位、导出和撤销。可用环境变量 `PLAYWRIGHT_PATH` 指定 Playwright 模块的绝对路径。
 
 可选的交叉检查使用 [Garmin FIT JavaScript SDK](https://github.com/garmin/fit-javascript-sdk)，第一个参数为 SDK 入口的绝对路径，第二个为可选的本机跑步 FIT 样本目录。验证只在内存中读写样本。
 
