@@ -57,7 +57,7 @@ test('an activity with no laps accepts pace and optional lactate',()=>{
 });
 test('classification and recalculation leave recovery and other laps untouched',()=>{
   const [a,b,c]=[0,1,2].map(i=>activity(fixture(i)));
-  assert.deepEqual([a.kind,b.kind,c.kind],['间歇跑','轻松跑','长距离']);
+  assert.deepEqual([a.kind,b.kind,c.kind],['间歇跑','连续跑','连续跑']);
   const fast=a.groups.filter(g=>g.role==='fast');assert.equal(fast.length,5);
   const edits=Object.fromEntries(fast.map(g=>[g.i,{pace:240}]));
   const calc=project(a,edits),out=activity(exportFit(a,edits));

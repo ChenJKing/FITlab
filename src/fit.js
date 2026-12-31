@@ -299,10 +299,10 @@ function classify(a){
   const marked=valid.some((l,i)=>i>0&&i<valid.length-1&&[1,4].includes(l.intensity)&&
     [0,5].includes(valid[i-1].intensity)&&[0,5].includes(valid[i+1].intensity));
   a.suspected=!a.groups.length&&(marked||alternating||speedIntervals(a));
-  a.kind=(interval||a.suspected)?'间歇跑':a.total>=1000000||a.timer>=4500000?'长距离':'轻松跑';
+  a.kind=(interval||a.suspected)?'间歇跑':'连续跑';
   a.reason=interval?'FIT 文件中有明确的跑步和恢复分组':a.suspected?
     '根据恢复标记或配速变化推测为间歇跑，仅用于分类。原文件没有完整分组':
-    '未识别到重复间歇，按 10 km 或 75 分钟区分长距离与轻松跑';
+    '未识别到重复间歇，归为连续跑';
 }
 function pace(text){
   const s=String(text).trim().replace(/[：′’']/g,':').replace(/[″"”]$/,'');

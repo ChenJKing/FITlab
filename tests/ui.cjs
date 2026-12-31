@@ -97,7 +97,7 @@ async function check(page){
   assert.equal(await body.nth(2).locator('[data-field=speed]').inputValue(),'8');
   await page.click('#undo');
 
-  await page.selectOption('#filter','长距离');
+  await page.selectOption('#filter','连续跑');
   assert(await page.isHidden('#download'));assert(await page.isEnabled('#filter'));
   await page.selectOption('#filter','全部');
   await upload('plain.fit',fixture(0,false));
@@ -141,6 +141,14 @@ async function checkLanguages(browser){
     if(await page.isDisabled('#'+id))continue;
     await page.click('#'+id);await english();await page.click('#close');
   }
+  await page.click('#type');
+  assert.deepEqual(await page.locator('#kind option').allTextContents(),['Automatic','Intervals','Continuous run']);
+  await page.selectOption('#kind','连续跑');await page.click('#confirm');
+  assert.match(await page.innerText('#name'),/Continuous run/);
+  await page.selectOption('#filter','连续跑');
+  assert.equal(await page.locator('#activities button').count(),1);
+  await page.click('#undo');
+  assert.match(await page.innerText('#name'),/Intervals/);
   await page.fill('#fastSpeed','13.5');
   await page.click('#language');
   assert.equal(await page.innerText('#applyFast'),'应用到 5 组');

@@ -347,7 +347,7 @@ $('reset').onclick=()=>dialog(t('还原这次运动？'),t('将移除本次导�
 $('groups').onclick=()=>{showRaw=false;selected=-1;render()};
 $('raw').onclick=()=>{showRaw=true;selected=-1;render()};
 $('type').onclick=()=>{
-  dialog(t('运动分类'),'<p>'+pick('自动识别为','Detected as')+' <b>'+t(a.kind)+'</b>'+pick('。','. ')+t(a.reason)+pick('。分类仅用于运动库筛选，不更改 FIT 原始运动类型或分组。','. Categories only affect filtering. Your FIT sport and groups are unchanged.')+'</p><select id="kind"><option value="">'+pick('自动识别','Automatic')+'</option>'+['间歇跑','轻松跑','长距离'].map(k=>'<option value="'+k+'">'+t(k)+'</option>').join('')+'</select>',t('保存'),()=>commit(()=>current.kind=$('kind').value));
+  dialog(t('运动分类'),'<p>'+pick('自动识别为','Detected as')+' <b>'+t(a.kind)+'</b>'+pick('。','. ')+t(a.reason)+pick('。分类仅用于运动库筛选，不更改 FIT 原始运动类型或分组。','. Categories only affect filtering. Your FIT sport and groups are unchanged.')+'</p><select id="kind"><option value="">'+pick('自动识别','Automatic')+'</option>'+['间歇跑','连续跑'].map(k=>'<option value="'+k+'">'+t(k)+'</option>').join('')+'</select>',t('保存'),()=>commit(()=>current.kind=$('kind').value));
   $('kind').value=current.kind;
 };
 $('batch').onclick=()=>{
@@ -531,7 +531,7 @@ $('remove').onclick=()=>dialog(t('从运动库移除？'),t('将删除本机运�
 });
 $('help').onclick=()=>dialog(t('使用 FITlab'),
   pick('<p><b>导入与保存</b><br>可一次拖入多个单次跑步 FIT。运动和修改保存在当前浏览器的本机数据库，请及时导出备份。</p>','<p><b>Import and save</b><br>Drop one or more single-run FIT files here. Your browser saves runs and edits locally. Export copies for backup.</p>')+
-  pick('<p><b>分组与分类</b><br>只显示 FIT 文件中明确记录的训练组。没有完整分组时保留原始圈。配速变化仅用于运动分类。其余按 10 km 或 75 分钟初分长距离，短于两项时标为轻松跑。点击标题旁的箭头可调整分类。没有分圈的运动按整段显示。</p>','<p><b>Intervals and categories</b><br>Only complete interval groups recorded in the file appear as intervals. Otherwise you see original laps or the entire run. Pace changes can suggest an interval run. Other runs of at least 10 km or 75 minutes are marked long. Use the arrow beside the title to adjust the category.</p>')+
+  pick('<p><b>分组与分类</b><br>只显示 FIT 文件中明确记录的训练组。没有完整分组时保留原始圈。配速变化仅用于运动分类。未识别到间歇的运动归为连续跑。点击标题旁的箭头可调整分类。没有分圈的运动按整段显示。</p>','<p><b>Intervals and categories</b><br>Only complete interval groups recorded in the file appear as intervals. Otherwise you see original laps or the entire run. Pace changes can suggest an interval run. All other runs are classified as continuous runs. Use the arrow beside the title to adjust the category.</p>')+
   pick('<p><b>快跑范围</b><br>训练组视图默认折叠恢复段。输入起止组号和配速或速度，点击应用即可统一修改。组号只数快跑，包含起止两组。点击展开恢复可查看全部阶段。折叠不影响总距离、曲线和导出。</p>','<p><b>Fast reps</b><br>Recovery is hidden by default. Select the first and last fast rep, enter a pace or speed and apply. Both endpoints are included. Show recovery to see every phase. Hiding it leaves charts, totals and exports intact.</p>')+
   pick('<p><b>配速与距离</b><br>在速度栏输入跑步机速度，例如 12.5 km/h 会换算为 4:48/km。也可以输入配速 4:30 或 430。按回车或点击别处确认。配速显示到秒，距离按实际输入值和计时时长计算。修改段按匀速写入采样点，保留暂停、心率和原有坐标。清空配速可撤销这段的修改。户外轨迹可能被第三方重新计算。</p>','<p><b>Pace and distance</b><br>Enter 12.5 km/h for 4:48/km, or type a pace like 4:30 or 430. Press Enter or click elsewhere. Distance uses the exact input and timer time. Edited samples use constant speed while preserving pauses, heart rate and GPS. Clear either field to restore the original pace. Other apps may recalculate distance using GPS.</p>')+
   pick('<p><b>步幅</b><br>速度变化后，步幅（米）按每分钟跑过的米数除以每分钟步数计算。只更新改速段和受影响的汇总。暂停、步频为零或没有可用步频时保留原步幅。没有步幅数据时显示“—”。</p>','<p><b>Step length</b><br>Metres per minute divided by steps per minute gives metres per step. Only edited speeds and affected averages update. Pauses and samples without valid cadence retain their original values. A dash means no data.</p>')+
@@ -579,6 +579,7 @@ async function init(){
   // display metadata, preserving the imported bytes and lap-indexed edits.
   for(const x of entries){
     const parsed=Fit.activity(x.bytes);
+    if(x.kind==='长距离'||x.kind==='轻松跑')x.kind='连续跑';
     x.auto=parsed.kind;x.pattern=describe(parsed);
   }
   entries.sort((a,b)=>b.date-a.date);select(entries[0]);$('browse').disabled=$('add').disabled=false;
