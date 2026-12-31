@@ -134,6 +134,21 @@ async function checkLanguages(browser){
     assert.doesNotMatch(visible.replace('简体中文',''),/[一-龥]/);
   };
   await english();
+  const repo='https://github.com/ChenJKing/FITlab';
+  assert.equal(await page.getAttribute('#star','href'),repo);
+  assert.equal(await page.getAttribute('#star','target'),'_blank');
+  assert.deepEqual(await page.locator('footer a').evaluateAll(links=>links.map(a=>a.href)),
+    ['https://github.com/ChenJKing',repo,repo+'/issues']);
+  for(const width of [1280,390,320]){
+    await page.setViewportSize({width,height:844});
+    const brand=await page.locator('.brand').boundingBox(),bar=await page.locator('.topbar').boundingBox();
+    assert(brand.x+brand.width<=bar.x);
+    assert(await page.isVisible('#star svg'));
+    const footer=await page.locator('footer').boundingBox();
+    assert(footer.y+footer.height<=845);
+    if(process.env.FITLAB_SCREEN)await page.screenshot({animations:'disabled',fullPage:true,path:process.env.FITLAB_SCREEN+'empty'+width+'.png'});
+  }
+  await page.setViewportSize({width:1280,height:900});
   await page.setInputFiles('#files',{name:'run.fit',mimeType:'application/octet-stream',buffer:Buffer.from(fixture())});
   await page.waitForSelector('#editor');
   await english();

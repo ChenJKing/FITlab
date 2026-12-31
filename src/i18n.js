@@ -6,6 +6,7 @@ try{
 }catch{}
 const pick=(zh,en)=>language==='en'?en:zh;
 const english={
+  "反馈": "Feedback",
   "FITlab · 跑步数据编辑器": "FITlab · Running FIT Editor",
   "导入 FIT 文件": "Import FIT",
   "支持多选，或将文件拖到这里": "Choose multiple files or drop them here",
@@ -157,5 +158,5 @@ for(const el of document.querySelectorAll('title,body *:not(script)')){
 function setLanguage(){
   document.documentElement.lang=language;
   for(const update of labels)update();
-  document.getElementById('language').textContent=pick('English','简体中文');
+  document.querySelector('#language span').textContent=pick('English','简体中文');
 }
