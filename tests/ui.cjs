@@ -121,8 +121,51 @@ async function check(page){
   assert.deepEqual(errors,[]);
   console.log('PASS three speed ranges, exports, lactate marker, recovery, filters and undo');
 }
+async function checkLanguages(browser){
+  const page=await browser.newPage({locale:'en-US'});
+  page.setDefaultTimeout(5000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(process.env.FITLAB_TEST_URL||pathToFileURL(__dirname+'/../FITlab.html').href);
+  await page.waitForSelector('#start');
+  assert.equal(await page.getAttribute('html','lang'),'en');
+  const english=async()=>{
+    const visible=await page.locator('body').innerText();
+    assert.doesNotMatch(visible.replace('简体中文',''),/[一-龥]/);
+  };
+  await english();
+  await page.setInputFiles('#files',{name:'run.fit',mimeType:'application/octet-stream',buffer:Buffer.from(fixture())});
+  await page.waitForSelector('#editor');
+  await english();
+  for(const id of ['help','type','batch','reset']){
+    if(await page.isDisabled('#'+id))continue;
+    await page.click('#'+id);await english();await page.click('#close');
+  }
+  await page.fill('#fastSpeed','13.5');
+  await page.click('#language');
+  assert.equal(await page.innerText('#applyFast'),'应用到 5 组');
+  assert.equal(await page.inputValue('#fastSpeed'),'13.5');
+  await page.click('#applyFast');await page.click('#language');
+  await english();
+  assert.equal(await page.locator('#rows .changed[data-field=speed]').count(),5);
+  const download=page.waitForEvent('download');
+  await page.click('#more');await page.click('#csv');
+  const csv=fs.readFileSync(await (await download).path(),'utf8');
+  assert.doesNotMatch(csv,/[一-龥]/);
+  assert.match(csv,/Rep 01/);
+  for(const width of [1280,390,360]){
+    await page.setViewportSize({width,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.FITLAB_SCREEN)await page.screenshot({path:process.env.FITLAB_SCREEN+width+'.png'});
+  }
+  await page.click('#language');await page.reload();await page.waitForSelector('#editor');
+  assert.equal(await page.getAttribute('html','lang'),'zh-CN');
+  assert.equal(await page.locator('#rows .changed[data-field=speed]').count(),5);
+  assert.deepEqual(errors,[]);
+  console.log('PASS English interface, CSV, mobile layout, switching and persistence');
+}
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
-  try{await check(await browser.newPage({viewport:{width:1280,height:900}}))}
+  try{await checkLanguages(browser);await check(await browser.newPage({locale:'zh-CN',viewport:{width:1280,height:900}}))}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

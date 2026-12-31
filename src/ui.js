@@ -40,7 +40,7 @@ function syncRate(input,container){
 const km=(cm,n=2)=>(cm/1e5).toFixed(n);
 const dateStr=(v,short=false)=>{const d=new Date(v);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join(short?'.':' / ')+'  '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const roles={other:'其他',run:'跑步',rest:'恢复',fast:'快跑',warm:'热身',cool:'放松'};
-const title=x=>(x.indoor?'跑步机':'')+(x.kind||x.auto);
+const title=x=>(x.indoor?pick('跑步机','Treadmill · '):'')+t(x.kind||x.auto);
 const dirty=x=>Object.keys(x.edits).length>0||!!x.kind;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let foldRest=true,rangePace=null;
@@ -58,19 +58,19 @@ function dialog(name,body,btn,action){
 $('close').onclick=$('cancel').onclick=()=>$('modal').close();
 $('form').onsubmit=e=>{e.preventDefault();if(formAction?.()!==false)$('modal').close()};
 function unavailable(){
-  $('storage').innerHTML=icon('info')+'仅本次打开有效，请及时导出';
+  $('storage').innerHTML=icon('info')+t('仅本次打开有效，请及时导出');
 }
 let pendingWrites=0,writeFailed=false;
 function save(x,remove=false){
   if(!db)return;
   const status=$('storage');
   pendingWrites++;
-  status.innerHTML=icon('shield')+'正在保存到本机…';
+  status.innerHTML=icon('shield')+t('正在保存到本机…');
   function done(failed){
     pendingWrites--;
     writeFailed ||= failed;
     if(writeFailed)unavailable();
-    else if(!pendingWrites)status.innerHTML=icon('shield')+'已保存到本机';
+    else if(!pendingWrites)status.innerHTML=icon('shield')+t('已保存到本机');
   }
   try{
     const t=db.transaction('items','readwrite'),store=t.objectStore('items');
@@ -105,8 +105,8 @@ function list(inPlace=false){
   const html=data.map(x=>{
     const selected=x===current,col=selected?'#68e5bb':'#82a3ac',max=Math.max(...x.spark,1);
     const chart=x.spark.map((v,i)=>i*2.3+','+(23-v/max*20)).join(' ');
-    return '<button class="activity '+(selected?'active':'')+'" data-id="'+x.key+'" aria-pressed="'+selected+'" title="'+esc(x.name)+'"><div class="line when">'+dateStr(x.date,true)+(dirty(x)?'<span class="dot"></span>':'')+'</div><div class="line"><div><b>'+title(x)+'</b>'+(x.pattern&&(x.kind||x.auto)==='间歇跑'?'<div class="pattern">'+x.pattern+'</div>':'')+'<div class="summary">'+km(x.total)+' km　'+fmt(x.timer/1000)+'</div></div><svg viewBox="0 0 64 25" aria-hidden="true"><polygon points="0,25 '+chart+' 63,25" fill="'+col+'" opacity=".13"/><polyline points="'+chart+'" stroke="'+col+'" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg></div></button>';
-  }).join('')||(entries.length?'<div class="empty">没有符合条件的运动</div>':'');
+    return '<button class="activity '+(selected?'active':'')+'" data-id="'+x.key+'" aria-pressed="'+selected+'" title="'+esc(x.name)+'"><div class="line when">'+dateStr(x.date,true)+(dirty(x)?'<span class="dot"></span>':'')+'</div><div class="line"><div><b>'+title(x)+'</b>'+(x.pattern&&(x.kind||x.auto)==='间歇跑'?'<div class="pattern">'+patternText(x.pattern)+'</div>':'')+'<div class="summary">'+km(x.total)+' km　'+fmt(x.timer/1000)+'</div></div><svg viewBox="0 0 64 25" aria-hidden="true"><polygon points="0,25 '+chart+' 63,25" fill="'+col+'" opacity=".13"/><polyline points="'+chart+'" stroke="'+col+'" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg></div></button>';
+  }).join('')||(entries.length?'<div class="empty">'+t('没有符合条件的运动')+'</div>':'');
   if(inPlace&&data.length===$('activities').children.length&&data.every((x,i)=>$('activities').children[i].dataset.id===x.key)){
     const next=document.createElement('nav');next.innerHTML=html;
     const i=data.indexOf(current);if(i>=0)$('activities').children[i].innerHTML=next.children[i].innerHTML;
@@ -118,8 +118,8 @@ function select(x){
   if(x)histories.set(x,historyStack);
   $('start').hidden=!!x;$('editor').hidden=!x;$('filter').disabled=!entries.length;
   if(!x){
-    $('start').querySelector('h1').textContent=entries.length?'没有符合条件的运动':'拖入你的 FIT 文件';
-    $('start').querySelector('p').textContent=entries.length?'切换运动库的筛选条件，或导入其他运动。':'支持一次导入多次跑步，查看曲线、调整配速和记录血乳酸。';
+    $('start').querySelector('h1').textContent=entries.length?t('没有符合条件的运动'):t('拖入你的 FIT 文件');
+    $('start').querySelector('p').textContent=entries.length?t('切换运动库的筛选条件，或导入其他运动。'):t('支持一次导入多次跑步，查看曲线、调整配速和记录血乳酸。');
     a=model=rows=points=geom=null;
     for(const id of ['name','date','filename','stats','rows','tip','fastCount'])$(id).replaceChildren();
     $('filename').title='';$('plot').width=0;
@@ -149,7 +149,7 @@ function aggregate(){
     const ls=model.laps.slice(g.i,g.i+g.n),end=ls.at(-1),sum=f=>ls.reduce((v,l)=>v+f(l),0);
     const cm=sum(l=>l.cm),ms=sum(l=>l.ms),hrMs=sum(l=>l.hr?l.ms:0);
     const role=g.role;
-    const label=showRaw?(a.hasLaps?'第 '+(g.i+1)+' 圈':'整次运动'):roles[role]+(role==='fast'?' '+pad(++n):'');
+    const label=showRaw?(a.hasLaps?pick('第 ','Lap ')+(g.i+1)+pick(' 圈',''):t('整次运动')):t(roles[role])+(role==='fast'?' '+pad(++n):'');
     const pace=ls[0].pace&&ls.every(l=>l.pace===ls[0].pace)?ls[0].pace:cm?ms*100/cm:null;
     return {j,...g,label,ls,cm,ms,hr:hrMs?Math.round(sum(l=>(l.hr||0)*l.ms)/hrMs):'—',
       pace,old:sum(l=>a.laps[l.i].cm),end:end.i,lac:end.lactate,edited:ls.some(l=>current.edits[l.i]),
@@ -165,30 +165,30 @@ function render(inPlace=false){
   if(!matchesFilter(current))$('filter').value='全部';
   reconstruct();list(inPlace);
   $('name').textContent=title(current);
-  $('type').title=a.reason+'，点击调整分类';
+  $('type').title=t(a.reason)+t('，点击调整分类');
   $('undo').disabled=!historyStack.length;$('reset').disabled=!dirty(current);
   $('raw').classList.toggle('on',showRaw);$('groups').classList.toggle('on',!showRaw);
   const count=rows.filter(g=>g.role==='fast').length;
   $('fastRange').hidden=!count;
-  $('batchText').textContent=count?'更多批量修改':'批量改配速 / 速度';
+  $('batchText').textContent=count?t('更多批量修改'):t('批量改配速 / 速度');
   $('modes').hidden=!a.groups.length;
   $('batch').hidden=rows.length<=1;
-  $('editTitle').textContent=!a.hasLaps?'整次运动':showRaw?'原始圈':'分组编辑';
-  $('stageTitle').textContent=!a.hasLaps?'范围':showRaw?'分圈':'阶段';
-  $('lacTitle').textContent=showRaw?'血乳酸':'组后血乳酸';
-  $('fastCount').textContent=!a.hasLaps?'无分圈':showRaw?rows.length+' 圈':count?count+' 组快跑':rows.length+' 组';
-  const metrics=[['route','总距离',km(model.total),'km',model.changed],['clock','计时时长',fmt(a.timer/1000),''],['speed','平均配速',paceFormat(1000/model.speed),'/km',model.changed],['heart','平均心率',a.hr||'—','bpm'],['cadence','平均步频',cadenceFormat(a.cadence),'spm'],['step','平均步幅',stepFormat(model.stepUpdate??a.step),'m',model.stepUpdate!=null]];
-  $('stats').innerHTML=metrics.map(([ic,name,num,u,changed],i)=>'<div class="stat"><label>'+icon(ic)+name+'</label><div class="'+(changed?'changed':'')+'">'+num+'<small>'+u+'</small></div>'+(model.changed&&i===0?'<span class="delta">原 '+km(a.total)+' km · '+(model.total>=a.total?'+':'')+((model.total-a.total)/100).toFixed(1)+' m</span>':'')+'</div>').join('');
-  $('stats').children[1].title='经过时间 '+fmt(a.elapsed/1000)+'，暂停 '+fmt(Math.max(0,a.elapsed-a.timer)/1000);
+  $('editTitle').textContent=!a.hasLaps?t('整次运动'):showRaw?t('原始圈'):t('分组编辑');
+  $('stageTitle').textContent=!a.hasLaps?t('范围'):showRaw?t('分圈'):t('阶段');
+  $('lacTitle').textContent=showRaw?t('血乳酸'):t('组后血乳酸');
+  $('fastCount').textContent=!a.hasLaps?t('无分圈'):showRaw?rows.length+pick(' 圈',' laps'):count?count+pick(' 组快跑',' fast reps'):rows.length+pick(' 组',' intervals');
+  const metrics=[['route',t('总距离'),km(model.total),'km',model.changed],['clock',t('计时时长'),fmt(a.timer/1000),''],['speed',t('平均配速'),paceFormat(1000/model.speed),'/km',model.changed],['heart',t('平均心率'),a.hr||'—','bpm'],['cadence',t('平均步频'),cadenceFormat(a.cadence),'spm'],['step',t('平均步幅'),stepFormat(model.stepUpdate??a.step),'m',model.stepUpdate!=null]];
+  $('stats').innerHTML=metrics.map(([ic,name,num,u,changed],i)=>'<div class="stat"><label>'+icon(ic)+name+'</label><div class="'+(changed?'changed':'')+'">'+num+'<small>'+u+'</small></div>'+(model.changed&&i===0?'<span class="delta">'+pick('原','Was')+' '+km(a.total)+' km · '+(model.total>=a.total?'+':'')+((model.total-a.total)/100).toFixed(1)+' m</span>':'')+'</div>').join('');
+  $('stats').children[1].title=pick('经过时间 ','Elapsed ')+fmt(a.elapsed/1000)+pick('，暂停 ',', paused ')+fmt(Math.max(0,a.elapsed-a.timer)/1000);
   const html=rows.map(r=>{
     const idx=r.j+1,pace=paceFormat(r.pace),hasPace=r.ls.some(l=>l.pace);
     const step=r.stepUpdate??r.step;
-    const stepNote=r.stepUpdate!=null&&r.step!=null?'原 '+stepFormat(r.step):
-      hasPace&&r.stepUpdate==null&&r.step!=null?'保留原值':'';
+    const stepNote=r.stepUpdate!=null&&r.step!=null?pick('原 ','Was ')+stepFormat(r.step):
+      hasPace&&r.stepUpdate==null&&r.step!=null?t('保留原值'):'';
     const motion='<td class="spm">'+cadenceFormat(r.cadence)+'</td><td class="step'+(r.stepUpdate!=null?' changed':'')+
-      '" title="'+(step==null?'无可用步幅':stepFormat(step,4)+' m')+'"><span class="value">'+stepFormat(step)+'</span>'+(stepNote?'<small>'+stepNote+'</small>':'')+'</td>';
-    const speedInput='<input aria-label="第'+idx+'行速度 km/h" data-field="speed" inputmode="decimal" class="'+(hasPace?'changed':'')+'" value="'+speedFormat(r.pace)+'" placeholder="km/h" maxlength="14" autocomplete="off" '+(!r.ms?'disabled':'')+'>';
-    return '<tr data-row="'+r.j+'" class="'+(selected===r.j?'selected':'')+'"><td>'+pad(idx)+'</td><td><span class="tag '+r.role+'">'+r.label+'</span>'+(r.n>1?'<small>圈 '+(r.i+1)+'–'+(r.end+1)+'</small>':'')+'</td><td title="'+(r.ms/1000).toFixed(3)+' 秒">'+fmt(r.ms/1000)+'</td><td><label class="paceBox"><input aria-label="第'+idx+'行配速" data-field="pace" class="'+(hasPace?'changed':'')+'" value="'+(pace==='—'?'':pace)+'" placeholder="分:秒" maxlength="7" autocomplete="off" '+(!r.ms?'disabled':'')+'>'+icon('edit')+'</label>'+(hasPace?'<small>原 '+paceFormat(r.ms*100/r.old)+'</small>':'')+'</td><td>'+speedInput+(hasPace?'<small>原 '+(speedFormat(r.ms*100/r.old)||'—')+'</small>':'')+'</td><td class="'+(hasPace?'changed':'')+'" title="'+(r.cm/100).toFixed(2)+' 米">'+km(r.cm,3)+'</td><td>'+r.hr+'</td>'+motion+'<td><input type="text" inputmode="decimal" class="lac '+('lactate' in (current.edits[r.end]||{})?'changed':'')+'" aria-label="第'+idx+'行血乳酸" value="'+(r.lac??'')+'" data-field="lactate" maxlength="6" placeholder="＋ 记录">'+(r.extra?'<small>另有 '+r.extra+' 条见原始圈</small>':'')+'</td><td>'+(r.edited?'<button title="还原此行" aria-label="还原第'+idx+'行" class="rowUndo">'+icon('undo')+'</button>':'')+'</td></tr>';
+      '" title="'+(step==null?t('无可用步幅'):stepFormat(step,4)+' m')+'"><span class="value">'+stepFormat(step)+'</span>'+(stepNote?'<small>'+stepNote+'</small>':'')+'</td>';
+    const speedInput='<input aria-label="'+pick('第','Row ')+idx+pick('行速度',' speed')+' km/h" data-field="speed" inputmode="decimal" class="'+(hasPace?'changed':'')+'" value="'+speedFormat(r.pace)+'" placeholder="km/h" maxlength="14" autocomplete="off" '+(!r.ms?'disabled':'')+'>';
+    return '<tr data-row="'+r.j+'" class="'+(selected===r.j?'selected':'')+'"><td>'+pad(idx)+'</td><td><span class="tag '+r.role+'">'+r.label+'</span>'+(r.n>1?'<small>'+pick('圈','Laps')+' '+(r.i+1)+'–'+(r.end+1)+'</small>':'')+'</td><td title="'+(r.ms/1000).toFixed(3)+' '+pick('秒','s')+'">'+fmt(r.ms/1000)+'</td><td><label class="paceBox"><input aria-label="'+pick('第','Row ')+idx+pick('行配速',' pace')+'" data-field="pace" class="'+(hasPace?'changed':'')+'" value="'+(pace==='—'?'':pace)+'" placeholder="'+pick('分:秒','m:ss')+'" maxlength="7" autocomplete="off" '+(!r.ms?'disabled':'')+'>'+icon('edit')+'</label>'+(hasPace?'<small>'+pick('原','Was')+' '+paceFormat(r.ms*100/r.old)+'</small>':'')+'</td><td>'+speedInput+(hasPace?'<small>'+pick('原','Was')+' '+(speedFormat(r.ms*100/r.old)||'—')+'</small>':'')+'</td><td class="'+(hasPace?'changed':'')+'" title="'+(r.cm/100).toFixed(2)+' '+pick('米','m')+'">'+km(r.cm,3)+'</td><td>'+r.hr+'</td>'+motion+'<td><input type="text" inputmode="decimal" class="lac '+('lactate' in (current.edits[r.end]||{})?'changed':'')+'" aria-label="'+pick('第','Row ')+idx+pick('行血乳酸',' lactate')+'" value="'+(r.lac??'')+'" data-field="lactate" maxlength="6" placeholder="'+pick('＋ 记录','+ Add')+'">'+(r.extra?'<small>'+pick('另有 ','')+r.extra+' '+pick('条见原始圈','more in laps')+'</small>':'')+'</td><td>'+(r.edited?'<button title="'+pick('还原此行','Reset row')+'" aria-label="'+pick('还原第','Reset row ')+idx+pick('行','')+'" class="rowUndo">'+icon('undo')+'</button>':'')+'</td></tr>';
   }).join('');
   if(inPlace&&tb.children.length===rows.length){
     // Preserve the focus destination while the previous input is committing on blur.
@@ -239,7 +239,7 @@ function syncRecovery(){
   const rests=rows.filter(r=>r.role==='rest'),hidden=isFolded();
   $('toggleRest').hidden=!rests.length||$('fastRange').hidden;
   $('toggleRest').setAttribute('aria-expanded',String(!hidden));
-  $('restText').textContent=(hidden?'展开':'折叠')+'恢复（'+rests.length+'）';
+  $('restText').textContent=(hidden?pick('展开','Show '):pick('折叠','Hide '))+pick('恢复（','recovery (')+rests.length+pick('）',')');
   $('segments').classList.toggle('folded',hidden);
   for(const r of rests)tb.children[r.j].hidden=hidden;
   if(hidden&&rows[selected]?.role==='rest')mark(-1);
@@ -254,17 +254,17 @@ function previewRange(){
   const typed=$('fastPace').value.trim()||$('fastSpeed').value.trim();
   const preview=$('fastPreview');
   $('applyFast').disabled=!valid||!rangePace;
-  $('applyFast').textContent=valid?'应用到 '+list.length+' 组':'应用';
+  $('applyFast').textContent=valid?pick('应用到 ','Apply to ')+list.length+pick(' 组',list.length===1?' rep':' reps'):t('应用');
   for(const r of rows)tb.children[r.j].classList.toggle('targeted',!!rangePace&&valid&&chosen.has(r));
   preview.classList.toggle('error',!valid||!!typed&&!rangePace);
-  if(!list.length)preview.textContent='组号须在 1 到 '+$('fastTo').max+' 之间，起始组不能大于结束组。';
-  else if(!valid)preview.textContent='所选快跑中有计时时长为零的组，请调整范围。';
-  else if(!rangePace)preview.textContent=typed?($('fastSpeed').value.trim()?'速度须大于 0 且不超过 60 km/h，最多两位小数。':'请填写有效配速，例如 4:30 或 430。'):'只修改快跑，热身、恢复和放松保持不变。';
+  if(!list.length)preview.textContent=pick('组号须在 1 到 ','Choose reps from 1 to ')+$('fastTo').max+pick(' 之间，起始组不能大于结束组。','. The first rep cannot exceed the last.');
+  else if(!valid)preview.textContent=t('所选快跑中有计时时长为零的组，请调整范围。');
+  else if(!rangePace)preview.textContent=typed?($('fastSpeed').value.trim()?pick('速度须大于 0 且不超过 60 km/h，最多两位小数。','Enter a speed above 0 and up to 60 km/h with at most two decimal places.'):t('请填写有效配速，例如 4:30 或 430。')):t('只修改快跑，热身、恢复和放松保持不变。');
   else{
     const draft=structuredClone(current.edits);
     for(const r of list)changePace(r,rangePace,draft);
     const total=Fit.project(a,draft).total;
-    preview.textContent='未应用 · 快跑第 '+rangeLabel()+' 组 · '+paceFormat(rangePace)+'/km · 总距离 '+km(model.total,3)+' → '+km(total,3)+' km';
+    preview.textContent=pick('未应用 · 快跑第 ',list.length===1?'Preview · Rep ':'Preview · Reps ')+rangeLabel()+pick(' 组 · ',' · ')+paceFormat(rangePace)+pick('/km · 总距离 ','/km · Total ')+km(model.total,3)+' → '+km(total,3)+' km';
   }
 }
 function rangeLabel(){
@@ -281,7 +281,7 @@ $('fastRange').onsubmit=e=>{
   if(!pace||!list.length||list.some(r=>!r.ms))return;
   rangePace=null;$('fastPace').value=$('fastSpeed').value='';
   commit(()=>list.forEach(r=>changePace(r,pace)));
-  toast('快跑第 '+rangeLabel()+' 组已设为 '+paceFormat(pace)+'/km');
+  toast(pick('快跑第 ',list.length===1?'Rep ':'Reps ')+rangeLabel()+pick(' 组已设为 ',' set to ')+paceFormat(pace)+'/km');
 };
 function mark(j){
   selected=j;[...$('rows').children].forEach((tr,i)=>tr.classList.toggle('selected',i===j));draw();
@@ -332,33 +332,33 @@ tb.onchange=e=>{
   if(s===el.defaultValue){if(el.dataset.field!=='lactate')restoreRate(el);return}
   if(el.dataset.field==='pace'||el.dataset.field==='speed'){
     const v=rateValue(el);
-    if(s&&!v)return rejectInput(el,el.dataset.field==='speed'?'速度须大于 0 且不超过 60 km/h，最多两位小数':'请输入有效配速，例如 4:30 或 430');
+    if(s&&!v)return rejectInput(el,el.dataset.field==='speed'?t('速度须大于 0 且不超过 60 km/h，最多两位小数'):t('请输入有效配速，例如 4:30 或 430'));
     commit(()=>changePace(r,v),true);
   }else{
     const val=s.replace(',','.');
-    if(s&&!/^\d{1,2}(\.\d{1,2})?$/.test(val))return rejectInput(el,'血乳酸可填 0–99.99，最多两位小数');
+    if(s&&!/^\d{1,2}(\.\d{1,2})?$/.test(val))return rejectInput(el,t('血乳酸可填 0–99.99，最多两位小数'));
     commit(()=>{(current.edits[r.end]??={}).lactate=s?Number(val):null},true);
   }
 };
 $('undo').onclick=()=>{if(historyStack.length){Object.assign(current,JSON.parse(historyStack.pop()));render();save(current)}};
-$('reset').onclick=()=>dialog('还原这次运动？','将移除本次导入后的配速、血乳酸和分类修改，保留导入文件。','还原',()=>commit(()=>{
+$('reset').onclick=()=>dialog(t('还原这次运动？'),t('将移除本次导入后的配速、血乳酸和分类修改，保留导入文件。'),t('还原'),()=>commit(()=>{
   current.edits={};current.kind='';rangePace=null;$('fastPace').value=$('fastSpeed').value='';
 }));
 $('groups').onclick=()=>{showRaw=false;selected=-1;render()};
 $('raw').onclick=()=>{showRaw=true;selected=-1;render()};
 $('type').onclick=()=>{
-  dialog('运动分类','<p>自动识别为 <b>'+a.kind+'</b>。'+a.reason+'。分类仅用于运动库筛选，不更改 FIT 原始运动类型或分组。</p><select id="kind"><option value="">自动识别</option><option>间歇跑</option><option>轻松跑</option><option>长距离</option></select>','保存',()=>commit(()=>current.kind=$('kind').value));
+  dialog(t('运动分类'),'<p>'+pick('自动识别为','Detected as')+' <b>'+t(a.kind)+'</b>'+pick('。','. ')+t(a.reason)+pick('。分类仅用于运动库筛选，不更改 FIT 原始运动类型或分组。','. Categories only affect filtering. Your FIT sport and groups are unchanged.')+'</p><select id="kind"><option value="">'+pick('自动识别','Automatic')+'</option>'+['间歇跑','轻松跑','长距离'].map(k=>'<option value="'+k+'">'+t(k)+'</option>').join('')+'</select>',t('保存'),()=>commit(()=>current.kind=$('kind').value));
   $('kind').value=current.kind;
 };
 $('batch').onclick=()=>{
   const folded=isFolded(),numbered=rows.filter(r=>r.role==='fast'),fast=numbered.filter(r=>r.ms),all=rows.filter(r=>r.ms);
-  const options=(fast.length?'<option value="fast">全部快跑（'+fast.length+' 组）</option>':'')+
-    (folded?'':'<option value="all">全部可编辑行（'+all.length+' 行）</option>')+
-    '<option value="custom">'+(numbered.length?'指定快跑组号':'指定行号')+'</option>'+
-    (!folded&&numbered.length?'<option value="rows">指定表格行号（含恢复）</option>':'');
+  const options=(fast.length?'<option value="fast">'+pick('全部快跑（','All fast reps (')+fast.length+pick(' 组）',')')+'</option>':'')+
+    (folded?'':'<option value="all">'+pick('全部可编辑行（','All editable rows (')+all.length+pick(' 行）',')')+'</option>')+
+    '<option value="custom">'+(numbered.length?t('指定快跑组号'):t('指定行号'))+'</option>'+
+    (!folded&&numbered.length?'<option value="rows">'+pick('指定表格行号（含恢复）','Row numbers including recovery')+'</option>':'');
   const byFast=()=>$('scope').value==='custom'&&numbered.length>0;
   let targetPace=null;
-  dialog('批量修改配速或速度','<label>应用范围<select id="scope">' +options+'</select></label><input hidden id="ids" placeholder="例如 2, 4, 6-8"><div id="rates"><label>配速 min/km<input id="target" data-field="pace" placeholder="例如 5:00" maxlength="7"></label><label>速度 km/h<input id="targetSpeed" data-field="speed" inputmode="decimal" placeholder="例如 12" maxlength="14"></label></div><p id="preview"></p>','应用修改',()=>{
+  dialog(t('批量修改配速或速度'),'<label>'+pick('应用范围','Apply to')+'<select id="scope">' +options+'</select></label><input hidden id="ids" placeholder="'+pick('例如 2, 4, 6-8"><div id="rates"><label>配速 min/km<input id="target" data-field="pace" placeholder="例如 5:00" maxlength="7"></label><label>速度 km/h<input id="targetSpeed" data-field="speed" inputmode="decimal" placeholder="例如','e.g. 2, 4, 6-8"><div id="rates"><label>Pace min/km<input id="target" data-field="pace" placeholder="e.g. 5:00" maxlength="7"></label><label>Speed km/h<input id="targetSpeed" data-field="speed" inputmode="decimal" placeholder="e.g.')+' 12" maxlength="14"></label></div><p id="preview"></p>',t('应用修改'),()=>{
     const pace=targetPace,list=targets();
     if(!pace||!list.length){preview();return false}
     commit(()=>list.forEach(r=>changePace(r,pace)));
@@ -380,14 +380,14 @@ $('batch').onclick=()=>{
     const p=targetPace,list=targets(),draft=structuredClone(current.edits);
     if(p)for(const r of list)changePace(r,p,draft);
     $('confirm').disabled=!p||!list.length;
-    const scope=byFast()?list.length+' 组快跑':list.length+' 行';
-    $('preview').textContent=!list.length?(byFast()?'请填写有效快跑组号':'请填写有效行号'):p?'修改 '+scope+'，预计总距离 '+km(Fit.project(a,draft).total,3)+' km':'输入配速或速度后可预览总距离';
+    const scope=byFast()?list.length+pick(' 组快跑',' fast reps'):list.length+pick(' 行',' rows');
+    $('preview').textContent=!list.length?(byFast()?t('请填写有效快跑组号'):t('请填写有效行号')):p?pick('修改 ','Editing ')+scope+pick('，预计总距离 ',', estimated total ')+km(Fit.project(a,draft).total,3)+' km':t('输入配速或速度后可预览总距离');
   }
   $('rates').oninput=e=>{
     targetPace=syncRate(e.target,$('rates'));
     preview();
     if(!targetPace&&e.target.value.trim())$('preview').textContent=e.target.dataset.field==='speed'?
-      '速度须大于 0 且不超过 60 km/h，最多两位小数':'请输入有效配速，例如 4:30 或 430';
+      t('速度须大于 0 且不超过 60 km/h，最多两位小数'):t('请输入有效配速，例如 4:30 或 430');
   };
   $('scope').onchange=()=>{$('ids').value='';preview()};
   $('ids').oninput=preview;preview();
@@ -479,8 +479,8 @@ $('plot').onpointermove=e=>{
   const {t,j,dot}=locate(e),tip=$('tip'),r=rows[j];
   const d=dot?r:geom.data.reduce((v,d)=>Math.abs(d.t-t)<Math.abs(v.t-t)?d:v,geom.data[0]);
   marker=t;hover=j;draw();tip.hidden=false;
-  const avg=dot?'平均':'';
-  tip.innerHTML=fmt(t)+'　<b>'+r.label+'</b><br>'+avg+'配速　'+paceFormat(d?.pace)+' /km<br>'+avg+'心率　'+(d?.hr||'—')+' bpm'+(r.lac!=null?'<br>血乳酸　'+r.lac+' mmol/L':'');
+  const avg=dot?pick('平均','Avg '):'';
+  tip.innerHTML=fmt(t)+'　<b>'+r.label+'</b><br>'+avg+pick('配速　','Pace　')+paceFormat(d?.pace)+' /km<br>'+avg+pick('心率　','HR　')+(d?.hr||'—')+' bpm'+(r.lac!=null?'<br>'+pick('血乳酸','Lactate')+'　'+r.lac+' mmol/L':'');
   tip.style.top='8px';tip.style.left=Math.max(0,e.offsetX+tip.offsetWidth+15>e.target.clientWidth?e.offsetX-tip.offsetWidth-14:e.offsetX+14)+'px';
 };
 $('plot').onpointerleave=()=>{$('tip').hidden=true;marker=null;hover=-1;draw()};
@@ -499,13 +499,13 @@ function canExport(){
     rejectedInput=null;
     if(el.closest('tr').hidden){foldRest=false;syncRecovery()}
     el.focus();
-    toast(message+'。已还原该输入，请核对后重新导出');
+    toast(message+t('。已还原该输入，请核对后重新导出'));
     return false;
   }
   if(!$('fastPace').value.trim()&&!$('fastSpeed').value.trim())return true;
   if(showRaw){showRaw=false;selected=-1;render()}
   $('fastRange').scrollIntoView({block:'center'});
-  toast($('applyFast').disabled?'请更正或清空快跑输入后再导出':'快跑配速尚未应用，请先点击「应用」或清空输入再导出');
+  toast($('applyFast').disabled?t('请更正或清空快跑输入后再导出'):t('快跑配速尚未应用，请先点击「应用」或清空输入再导出'));
   return false;
 }
 function download(data,type,ext){
@@ -515,27 +515,27 @@ function download(data,type,ext){
 }
 $('download').onclick=()=>{
   if(!canExport())return;
-  try{download(Fit.exportFit(a,current.edits),'application/octet-stream','fit');toast('已生成 FIT 副本，原文件保持不变')}
-  catch(e){dialog('无法导出',esc(e.message),'知道了')}
+  try{download(Fit.exportFit(a,current.edits),'application/octet-stream','fit');toast(t('已生成 FIT 副本，原文件保持不变'))}
+  catch(e){dialog(t('无法导出'),esc(t(e.message)),t('知道了'))}
 };
 $('csv').onclick=()=>{
   if(!canExport())return;
   const lac=rows.some(r=>r.lac!=null);
-  const data=[['行号',$('stageTitle').textContent,...(a.hasLaps?['原始圈']:[]),'计时时长 (s)','配速 (min/km)','距离 (m)','平均心率 (bpm)','平均步频 (spm)','平均步幅 (m)',...(lac?[$('lacTitle').textContent+' (mmol/L)']:[])],
-    ...rows.map(r=>[r.j+1,r.label,...(a.hasLaps?[r.n>1?(r.i+1)+' 至 '+(r.end+1):r.i+1]:[]),r.ms/1000,paceFormat(r.pace),r.cm/100,r.hr,r.cadence?.toFixed(2)??'',(r.stepUpdate??r.step)==null?'':stepFormat(r.stepUpdate??r.step,4),...(lac?[r.lac??'']:[])])];
+  const data=[[t('行号'),$('stageTitle').textContent,...(a.hasLaps?[t('原始圈')]:[]),pick('计时时长 (s)','Timer time (s)'),pick('配速 (min/km)','Pace (min/km)'),pick('距离 (m)','Distance (m)'),pick('平均心率 (bpm)','Avg heart rate (bpm)'),pick('平均步频 (spm)','Avg cadence (spm)'),pick('平均步幅 (m)','Avg step length (m)'),...(lac?[$('lacTitle').textContent+' (mmol/L)']:[])],
+    ...rows.map(r=>[r.j+1,r.label,...(a.hasLaps?[r.n>1?(r.i+1)+pick(' 至 ',' to ')+(r.end+1):r.i+1]:[]),r.ms/1000,paceFormat(r.pace),r.cm/100,r.hr,r.cadence?.toFixed(2)??'',(r.stepUpdate??r.step)==null?'':stepFormat(r.stepUpdate??r.step,4),...(lac?[r.lac??'']:[])])];
   download('\ufeff'+data.map(line=>line.join(',')).join('\r\n'),'text/csv;charset=utf-8','csv');
 };
-$('remove').onclick=()=>dialog('从运动库移除？','将删除本机运动库里的这次记录和编辑草稿。不会删除原始 FIT 文件。','移除',()=>{
+$('remove').onclick=()=>dialog(t('从运动库移除？'),t('将删除本机运动库里的这次记录和编辑草稿。不会删除原始 FIT 文件。'),t('移除'),()=>{
   save(current,true);
   entries=entries.filter(x=>x!==current);$('filter').value='全部';select(entries[0]);
 });
-$('help').onclick=()=>dialog('使用 FITlab',
-  '<p><b>导入与保存</b><br>可一次拖入多个单次跑步 FIT。运动和修改保存在当前浏览器的本机数据库，请及时导出备份。</p>'+
-  '<p><b>分组与分类</b><br>只显示 FIT 文件中明确记录的训练组。没有完整分组时保留原始圈。配速变化仅用于运动分类。其余按 10 km 或 75 分钟初分长距离，短于两项时标为轻松跑。点击标题旁的箭头可调整分类。没有分圈的运动按整段显示。</p>'+
-  '<p><b>快跑范围</b><br>训练组视图默认折叠恢复段。输入起止组号和配速或速度，点击应用即可统一修改。组号只数快跑，包含起止两组。点击展开恢复可查看全部阶段。折叠不影响总距离、曲线和导出。</p>'+
-  '<p><b>配速与距离</b><br>在速度栏输入跑步机速度，例如 12.5 km/h 会换算为 4:48/km。也可以输入配速 4:30 或 430。按回车或点击别处确认。配速显示到秒，距离按实际输入值和计时时长计算。修改段按匀速写入采样点，保留暂停、心率和原有坐标。清空配速可撤销这段的修改。户外轨迹可能被第三方重新计算。</p>'+
-  '<p><b>步幅</b><br>速度变化后，步幅（米）按每分钟跑过的米数除以每分钟步数计算。只更新改速段和受影响的汇总。暂停、步频为零或没有可用步频时保留原步幅。没有步幅数据时显示“—”。</p>'+
-  '<p><b>血乳酸</b><br>单位 mmol/L，写入对应圈的 Blood Lactate 字段。训练组写在最后一圈，无圈时写入整次运动。留空不写。部分平台不显示此字段，可重新导入 FITlab 或导出当前视图的 CSV。紫色圆点标记有记录的位置。</p>','知道了');
+$('help').onclick=()=>dialog(t('使用 FITlab'),
+  pick('<p><b>导入与保存</b><br>可一次拖入多个单次跑步 FIT。运动和修改保存在当前浏览器的本机数据库，请及时导出备份。</p>','<p><b>Import and save</b><br>Drop one or more single-run FIT files here. Your browser saves runs and edits locally. Export copies for backup.</p>')+
+  pick('<p><b>分组与分类</b><br>只显示 FIT 文件中明确记录的训练组。没有完整分组时保留原始圈。配速变化仅用于运动分类。其余按 10 km 或 75 分钟初分长距离，短于两项时标为轻松跑。点击标题旁的箭头可调整分类。没有分圈的运动按整段显示。</p>','<p><b>Intervals and categories</b><br>Only complete interval groups recorded in the file appear as intervals. Otherwise you see original laps or the entire run. Pace changes can suggest an interval run. Other runs of at least 10 km or 75 minutes are marked long. Use the arrow beside the title to adjust the category.</p>')+
+  pick('<p><b>快跑范围</b><br>训练组视图默认折叠恢复段。输入起止组号和配速或速度，点击应用即可统一修改。组号只数快跑，包含起止两组。点击展开恢复可查看全部阶段。折叠不影响总距离、曲线和导出。</p>','<p><b>Fast reps</b><br>Recovery is hidden by default. Select the first and last fast rep, enter a pace or speed and apply. Both endpoints are included. Show recovery to see every phase. Hiding it leaves charts, totals and exports intact.</p>')+
+  pick('<p><b>配速与距离</b><br>在速度栏输入跑步机速度，例如 12.5 km/h 会换算为 4:48/km。也可以输入配速 4:30 或 430。按回车或点击别处确认。配速显示到秒，距离按实际输入值和计时时长计算。修改段按匀速写入采样点，保留暂停、心率和原有坐标。清空配速可撤销这段的修改。户外轨迹可能被第三方重新计算。</p>','<p><b>Pace and distance</b><br>Enter 12.5 km/h for 4:48/km, or type a pace like 4:30 or 430. Press Enter or click elsewhere. Distance uses the exact input and timer time. Edited samples use constant speed while preserving pauses, heart rate and GPS. Clear either field to restore the original pace. Other apps may recalculate distance using GPS.</p>')+
+  pick('<p><b>步幅</b><br>速度变化后，步幅（米）按每分钟跑过的米数除以每分钟步数计算。只更新改速段和受影响的汇总。暂停、步频为零或没有可用步频时保留原步幅。没有步幅数据时显示“—”。</p>','<p><b>Step length</b><br>Metres per minute divided by steps per minute gives metres per step. Only edited speeds and affected averages update. Pauses and samples without valid cadence retain their original values. A dash means no data.</p>')+
+  pick('<p><b>血乳酸</b><br>单位 mmol/L，写入对应圈的 Blood Lactate 字段。训练组写在最后一圈，无圈时写入整次运动。留空不写。部分平台不显示此字段，可重新导入 FITlab 或导出当前视图的 CSV。紫色圆点标记有记录的位置。</p>','<p><b>Blood lactate</b><br>Enter mmol/L after a rep. The reading is stored on its final lap or on the session if there are no laps. Blank values are omitted. Purple dots mark readings. Some platforms hide developer fields. Reopen the FIT in FITlab or export CSV to check your readings.</p>'),t('知道了'));
 $('browse').onclick=$('add').onclick=()=>$('files').click();
 $('files').onchange=()=>{importFiles([...$('files').files]);$('files').value=''};
 document.addEventListener('dragover',e=>{e.preventDefault();$('drag').hidden=false});
@@ -553,15 +553,15 @@ async function importFiles(files){
       if(prev){duplicates++;first??=prev;continue}
       while(entries.some(y=>y.key===x.key))x.key+='a';
       entries.push(x);added.push(x);first??=x;save(x);
-    }catch(e){errors.push(esc(f.name)+' · '+esc(e.message))}
+    }catch(e){errors.push(esc(f.name)+' · '+esc(t(e.message)))}
   }
   if(first){
     entries.sort((x,y)=>y.date-x.date);$('filter').value='全部';
     select(first);$('activities').querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   $('browse').disabled=$('add').disabled=false;
-  const status='已导入 '+added.length+' 次运动'+(duplicates?'，已有 '+duplicates+' 次，保留原编辑':'');
-  if(errors.length)dialog(status,'<b>以下文件未导入</b><p>'+errors.join('<br>')+'</p>','知道了');
+  const status=pick('已导入 ','Imported ')+added.length+pick(' 次运动',added.length===1?' activity':' activities')+(duplicates?pick('，已有 ','. Kept edits for ')+duplicates+pick(' 次，保留原编辑',duplicates===1?' existing activity':' existing activities'):'');
+  if(errors.length)dialog(status,'<b>'+pick('以下文件未导入','Could not import')+'</b><p>'+errors.join('<br>')+'</p>',t('知道了'));
   else toast(status);
 }
 async function init(){
@@ -583,4 +583,16 @@ async function init(){
   }
   entries.sort((a,b)=>b.date-a.date);select(entries[0]);$('browse').disabled=$('add').disabled=false;
 }
+setLanguage();
+$('language').onclick=()=>{
+  language=language==='en'?'zh-CN':'en';
+  try{localStorage.setItem('FITlab.language',language)}catch{}
+  setLanguage();
+  $('toast').hidden=$('tip').hidden=true;
+  if(!pendingWrites){
+    if(writeFailed||!db)unavailable();
+    else $('storage').innerHTML=icon('shield')+t('仅在本机保存');
+  }
+  if(current)render();else select();
+};
 init();

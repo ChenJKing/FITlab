@@ -1,48 +1,59 @@
-# FITlab 跑步数据编辑器
+# FITlab · Treadmill FIT editor
 
-[在线使用 FITlab](https://chenjking.github.io/FITlab/) · [下载离线版](https://github.com/ChenJKing/FITlab/raw/refs/heads/main/FITlab.html)
+**🇺🇸 English** · [🇨🇳 简体中文](README.zh-CN.md)
 
-双击 **FITlab.html** 即可离线使用，推荐用 Chrome 打开。运动库只显示自己导入的记录，空库时可直接拖入文件。FIT 文件在浏览器本地处理，不会上传或覆盖原文件。网页版与离线版的运动库不互通，切换前请先导出需要保留的修改。
+Correct a treadmill run using the speed you actually ran. FITlab updates pace, distance and step length for the reps you choose, keeps recovery laps intact and lets you log blood lactate after each effort.
 
-## 编辑运动
+**[Open FITlab](https://chenjking.github.io/FITlab/)** · [Download the offline editor](https://github.com/ChenJKing/FITlab/raw/refs/heads/main/FITlab.html)
 
-1. 拖入一个或多个单次跑步的 FIT 文件，或点击“导入 FIT 文件”。通过运动库筛选间歇跑、长距离、轻松跑、跑步机或已修改的运动。
-2. 点击配速或心率曲线上的位置，可定位到对应行。默认保留设备的原始圈。只有 FIT 中明确记录了完整训练分组，才会显示“训练组”和“原始圈”切换按钮，两个视图共享修改。没有分圈时只显示整次运动。
-3. 在“速度 km/h”中输入跑步机速度，例如 `12.5`，配速会同步显示为 `4:48`。也可以输入配速，例如 `4:30`、`430` 或 `4′30″`，速度会同步更新。按回车或点到别处提交，清空任一栏可恢复导入时的配速。“批量改配速 / 速度”可按行修改。
-4. 组后血乳酸按 mmol/L 填写，可保留两位小数。训练组读数写在组内最后一圈的 Blood Lactate 开发者字段上。原始圈模式写入所选圈，没有分圈时写入运动汇总，不新增圈。没有输入就不添加该字段。若同组前面的圈已有独立读数，请切换到原始圈查看。
-5. 点击“导出 FIT”下载副本。旁边的下拉菜单可导出当前视图的 CSV。快跑范围仍在预览时，请先应用或清空输入再导出。需要核对所有独立乳酸读数时，先切换到原始圈。
-6. 导入记录和草稿存放在当前浏览器的 IndexedDB。不同浏览器或打开路径下的数据可能不共享。清理浏览器数据可能丢失草稿，请导出备份。运动库中的移除操作只删除本机草稿及缓存副本。
+FITlab runs in your browser. Your FIT files stay on your device. For offline use, open the downloaded `FITlab.html` in Chrome. No installation or account is required.
 
-## 连续修改快跑组
+On first use, FITlab opens in Simplified Chinese if your browser language is Chinese, and in English otherwise. The button beside **Help** switches languages and remembers your preference.
 
-训练组视图默认折叠恢复段。上方的快跑范围只按快跑编号计数。例如输入第 2 至 5 组，再输入 `4:30` 或 `13.5` km/h，检查高亮的 4 组和总距离预览后点击“应用到 4 组”。起止组号相同可只修改一组。一次撤销即可恢复整批修改。每个快跑组包含的所有原始圈都会同步更新，乳酸记录不变。
+## Edit a run
 
-例如有 8 组快跑时，可依次将第 1–3 组设为 13 km/h、第 4–6 组设为 13.5 km/h、第 7–8 组设为 14 km/h。每段应用一次。切换运动后再回来，仍可逐次撤销。刷新或关闭页面后撤销历史清空，已保存的修改会保留。
+1. **Import** one or more single-run `.fit` files. Pick a run from the activity list. Click the chart to jump to the corresponding row.
+2. **Enter speed or pace.** Type `12.5` km/h to get `4:48` per km, or enter pace as `4:30`, `430` or `4′30″`. Press Enter or leave the field to apply a row edit. Clear either field to restore the original pace.
+3. **Add lactate if measured.** Enter mmol/L with up to two decimal places. Purple dots mark readings on the chart. Leave the field blank to omit a reading.
+4. **Export FIT** to save a copy. The menu next to it exports the current view as CSV. Apply or clear any pending rep range before exporting. The original file stays intact.
 
-点“展开恢复”或点击曲线上的恢复段即可查看恢复数据。折叠不影响统计、曲线和 FIT 或 CSV 导出。“更多批量修改”中的“指定快跑组号”始终只数快跑，支持不连续的组号，例如 `1,3,5-7`。展开后可选“指定表格行号（含恢复）”编辑其他阶段。原始圈视图不会自动折叠或生成快跑组。
+## Edit fast reps in batches
 
-## 计算和识别
+For an eight-rep progression, enter each range and speed in the **Reps** bar. Check the highlighted rows and distance preview, then apply each range once.
 
-- 速度支持大于 0 至 60 km/h，最多两位小数。配速显示到秒，计算距离时使用未取整的配速，每圈距离四舍五入到厘米。6 分钟按 5:00/km 计算为 1.200 km。修改后按各圈距离求和。表格按米显示，汇总按 0.01 km 显示，显示值可能有舍入差。
-- 对选定圈按目标匀速重建采样速度和累计距离，依据设备的计时事件扣除暂停。其他圈保留原有速度，累计距离随之前的变化平移。保留原时间戳、心率、步频和 GPS 坐标。训练负荷、消耗等衍生指标不重算。使用 GPS 重新计算距离的平台可能会得出不同结果。
-- 步幅按每步前进的米数显示。速度或配速修改后，步幅（米）= 速度（km/h）× 1000 ÷ 60 ÷ 双脚步频（步/分）。例如 13.5 km/h、180 步/分对应 1.25 米。计算使用未取整的步频。采样点使用各自的步频，圈、训练组和整次运动使用各自的平均步频。圈缺少平均步频时可用有效采样按计时时长估算。
-- FIT 导出写入改速点的 step_length 和受影响汇总的 avg_step_length，CSV 中的步幅以米为单位。未改速、暂停、步频无效或结果超出字段范围时保留原值，原来为空就留空。只改血乳酸或运动分类不会重算步幅。撤销速度修改可恢复原步幅。
-- 训练组只采用 FIT 的间歇分段记录（Split）中明确的起始圈和圈数。至少需要两段，且能连续、无重叠地覆盖所有原始圈。相同的训练步骤编号不会触发合并。恢复标记与快慢变化可用于提示疑似间歇，不会据此创建组或给圈指定训练阶段。
-- 其余活动按至少 10 km 或 75 分钟标为长距离，其他标为轻松跑。分类仅用于筛选，无法确定实际训练强度。点击运动标题旁的箭头可调整，不会改动 FIT 中的运动类型。
-- 暂不支持复合多运动、串联的多个 FIT 文件、损坏文件，使用 compressed_speed_distance 的文件不能修改配速。第三方平台可能不展示开发者字段，可在 FITlab 中重新导入核对。
+| Fast reps | Speed | Pace per km |
+| --- | ---: | ---: |
+| 1–3 | 13 km/h | 4:37 |
+| 4–6 | 13.5 km/h | 4:27 |
+| 7–8 | 14 km/h | 4:17 |
 
-## 开发和测试
+Rep numbers count only fast efforts, including both ends of the range. Recovery is hidden by default and still counts toward the total. **Show recovery** reveals it. **More edits** accepts nonconsecutive rep numbers such as `1,3,5-7`. With recovery visible, you can also target table rows explicitly.
 
-用 Node.js 运行，无需安装项目依赖。
+An interval edit applies to every original lap in the selected reps. Lactate readings stay in place. Undo reverses one batch at a time, even after switching runs. Reloading clears undo history but keeps saved edits.
+
+## How FITlab handles your data
+
+- **Grouping.** The Intervals view requires at least two explicit FIT interval splits with lap indices and counts covering all laps without gaps or overlaps. Otherwise FITlab shows the original laps, or the whole run if there are no laps. Both views share edits.
+- **Categories.** Recovery markers and repeated pace changes can suggest intervals for filtering only. Other runs are labelled long at 10 km or 75 minutes and easy below both thresholds. Change the category beside the activity title without altering the FIT sport or lap structure.
+- **Distance.** Speed accepts up to two decimals above 0 and up to 60 km/h. Calculations use unrounded pace and timer time. Each lap rounds to the nearest centimetre before summing. Edited samples use constant speed outside pauses. Later distances shift accordingly. Timestamps, heart rate, cadence and GPS coordinates are preserved. Training load and calories are unchanged. Apps using GPS may report a different distance.
+- **Step length.** Speed in km/h × 1,000 ÷ 60 ÷ cadence in steps per minute gives metres per step. At 13.5 km/h and 180 steps/min, each step covers 1.25 m. FITlab updates `step_length` for changed samples and `avg_step_length` for affected summaries. It uses unrounded cadence, estimating missing lap averages from timed samples when possible. Unchanged speeds, pauses, invalid cadence and out-of-range results retain their original values.
+- **Lactate.** FITlab writes a Blood Lactate developer field to the last lap of a rep, the selected raw lap, or the session when there are no laps. Some apps hide developer fields. Reimport the file or export CSV from **Laps** to review all readings.
+- **Local storage.** Imported runs and edits live in IndexedDB. The website and offline file have separate libraries. Browsers and file paths can also have separate storage. Export backups before switching or clearing browser data. Removing a run deletes only its local copy and draft.
+
+FITlab supports single-session running activities. Multisport activities, concatenated files and damaged files are unsupported. Pace editing is unavailable for files using `compressed_speed_distance`.
+
+## Build and test
+
+Use Node.js to build the offline editor and the GitHub Pages entry point from the same source. The build and core tests require no installed packages.
 
 ```sh
 node build.mjs
 node --test tests/core.cjs
 ```
 
-构建脚本将 src 的界面、样式与 FIT 读写逻辑合并到 FITlab.html，并同步生成 GitHub Pages 的 docs/index.html。已安装 Chrome 和 Playwright 时，可运行 `node tests/ui.cjs` 在独立浏览器环境中验证导入、分段提速、乳酸定位、导出和撤销。可用环境变量 `PLAYWRIGHT_PATH` 指定 Playwright 模块的绝对路径。
+The build writes `FITlab.html` and `docs/index.html`. With Chrome and Playwright installed, run `node tests/ui.cjs` to test both languages, editing, export and undo in an isolated browser. Set `PLAYWRIGHT_PATH` if the module is installed elsewhere.
 
-可选的交叉检查使用 [Garmin FIT JavaScript SDK](https://github.com/garmin/fit-javascript-sdk)，第一个参数为 SDK 入口的绝对路径，第二个为可选的本机跑步 FIT 样本目录。验证只在内存中读写样本。
+For an independent check, pass the [Garmin FIT JavaScript SDK](https://github.com/garmin/fit-javascript-sdk) entry point and optionally a directory of local running files. Sample files are processed in memory.
 
 ```sh
 node tests/verify.mjs /path/to/garmin-sdk/src/index.js /path/to/fit-samples

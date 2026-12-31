@@ -1,0 +1,162 @@
+'use strict';
+let language=/^zh(-|$)/i.test(navigator.language)?'zh-CN':'en';
+try{
+  const saved=localStorage.getItem('FITlab.language');
+  if(['en','zh-CN'].includes(saved))language=saved;
+}catch{}
+const pick=(zh,en)=>language==='en'?en:zh;
+const english={
+  "FITlab · 跑步数据编辑器": "FITlab · Running FIT Editor",
+  "导入 FIT 文件": "Import FIT",
+  "支持多选，或将文件拖到这里": "Choose multiple files or drop them here",
+  "运动库": "Activities",
+  "筛选运动类型": "Filter activities",
+  "全部": "All",
+  "间歇跑": "Intervals",
+  "长距离": "Long run",
+  "轻松跑": "Easy run",
+  "跑步机": "Treadmill",
+  "已修改": "Edited",
+  "运动列表": "Activity list",
+  "使用说明": "Help",
+  "仅在本机保存": "Stored on this device",
+  "拖入你的 FIT 文件": "Drop your FIT files here",
+  "支持一次导入多次跑步，查看曲线、调整配速和记录血乳酸。": "Import one or more runs to review your pace, correct treadmill speed and log blood lactate.",
+  "选择 FIT 文件": "Choose FIT files",
+  "文件仅在本机处理，原文件保持不变": "Files stay on this device. Originals are kept intact.",
+  "查看识别依据并调整类型": "Review and change the category",
+  "调整运动类型": "Change activity category",
+  "撤销上次编辑": "Undo last edit",
+  "恢复原始数据": "Restore original data",
+  "还原": "Reset",
+  "导出 FIT": "Export FIT",
+  "更多操作": "More actions",
+  "导出 CSV": "Export CSV",
+  "从运动库移除": "Remove from library",
+  "运动曲线": "Activity chart",
+  "配速": "Pace",
+  "心率": "Heart rate",
+  "配速和心率随运动时间变化的曲线，点击定位对应行": "Pace and heart rate over time. Click to select a row.",
+  "配速编辑": "Edit pace",
+  "训练组": "Intervals",
+  "原始圈": "Laps",
+  "批量改配速 / 速度": "Bulk edit",
+  "快跑": "Rep",
+  "第": "",
+  "快跑起始组号": "First fast rep",
+  "至": "to",
+  "快跑结束组号": "Last fast rep",
+  "组": "",
+  "分:秒": "m:ss",
+  "快跑目标配速": "Target pace for fast reps",
+  "速度": "Speed",
+  "快跑目标速度 km/h": "Target speed for fast reps in km/h",
+  "应用": "Apply",
+  "行号": "Row",
+  "阶段": "Phase",
+  "用时": "Time",
+  "距离": "Distance",
+  "步频": "Cadence",
+  "步幅": "Step",
+  "血乳酸": "Lactate",
+  "按回车确认配速或速度，自动重算距离和步幅。缺少有效步频时保留原步幅。血乳酸留空时不写入。": "Press Enter to update distance and step length. Without valid cadence, the original step length is kept. Lactate is optional.",
+  "关闭": "Close",
+  "取消": "Cancel",
+  "确定": "OK",
+  "松开以导入 FIT 文件": "Drop to import FIT files",
+  "其他": "Other",
+  "跑步": "Run",
+  "恢复": "Recovery",
+  "热身": "Warm-up",
+  "放松": "Cool-down",
+  "仅本次打开有效，请及时导出": "Storage unavailable. Export before closing.",
+  "正在保存到本机…": "Saving locally…",
+  "已保存到本机": "Saved on this device",
+  "疑似间歇 · 待核对": "Possible intervals",
+  "没有符合条件的运动": "No matching activities",
+  "切换运动库的筛选条件，或导入其他运动。": "Change the filter or import another run.",
+  "整次运动": "Entire run",
+  "，点击调整分类": ". Click to change category.",
+  "更多批量修改": "More edits",
+  "分组编辑": "Edit intervals",
+  "范围": "Range",
+  "分圈": "Lap",
+  "组后血乳酸": "Lactate",
+  "无分圈": "No laps",
+  "总距离": "Distance",
+  "计时时长": "Timer",
+  "平均配速": "Avg pace",
+  "平均心率": "Avg HR",
+  "平均步频": "Avg cadence",
+  "平均步幅": "Avg step",
+  "经过时间": "Elapsed",
+  "，暂停": ", paused",
+  "保留原值": "Kept",
+  "无可用步幅": "No step length available",
+  "所选快跑中有计时时长为零的组，请调整范围。": "A selected rep has zero timer time. Adjust the range.",
+  "速度须大于 0 且不超过 60 km/h，最多两位小数": "Enter a speed above 0 and up to 60 km/h with at most two decimal places",
+  "请填写有效配速，例如 4:30 或 430。": "Enter a pace such as 4:30 or 430.",
+  "只修改快跑，热身、恢复和放松保持不变。": "Only fast reps will change. Warm-up, recovery and cool-down stay the same.",
+  "请输入有效配速，例如 4:30 或 430": "Enter a pace such as 4:30 or 430",
+  "血乳酸可填 0–99.99，最多两位小数": "Enter lactate from 0 to 99.99 with at most two decimal places",
+  "还原这次运动？": "Reset this run?",
+  "将移除本次导入后的配速、血乳酸和分类修改，保留导入文件。": "This clears pace, lactate and category edits made since import. The imported file stays in your library.",
+  "运动分类": "Run category",
+  "保存": "Save",
+  "指定快跑组号": "Fast rep numbers",
+  "指定行号": "Row numbers",
+  "批量修改配速或速度": "Edit pace or speed",
+  "应用修改": "Apply changes",
+  "请填写有效快跑组号": "Enter valid fast rep numbers",
+  "请填写有效行号": "Enter valid row numbers",
+  "输入配速或速度后可预览总距离": "Enter pace or speed to preview the total distance",
+  "。已还原该输入，请核对后重新导出": ". Input restored. Review it before exporting again.",
+  "请更正或清空快跑输入后再导出": "Correct or clear the fast rep inputs before exporting.",
+  "快跑配速尚未应用，请先点击「应用」或清空输入再导出": "Apply or clear the pending fast rep pace before exporting.",
+  "已生成 FIT 副本，原文件保持不变": "FIT copy exported. The original file is unchanged.",
+  "无法导出": "Export failed",
+  "知道了": "Got it",
+  "从运动库移除？": "Remove from library?",
+  "将删除本机运动库里的这次记录和编辑草稿。不会删除原始 FIT 文件。": "This removes the local copy and edits. Your original FIT file stays intact.",
+  "移除": "Remove",
+  "使用 FITlab": "Using FITlab",
+  "FIT 文件不完整或格式不支持": "Incomplete or unsupported FIT file",
+  "请选择完整的 .fit 运动文件": "Choose a complete .fit activity file",
+  "文件长度不匹配，可能被截断或含多个 FIT 文件": "File size mismatch. The file may be truncated or contain multiple activities.",
+  "FIT 校验失败，文件可能已损坏": "FIT checksum failed. The file may be damaged.",
+  "缺少压缩时间戳的基准时间": "Missing reference time for compressed timestamps",
+  "支持单次运动的 FIT 文件，请单独导出这次跑步": "Export this run as a separate single-session FIT file",
+  "仅支持跑步运动": "Only running activities are supported",
+  "运动缺少时间信息": "Missing activity time",
+  "圈距离缺失或时间次序异常": "Missing lap distance or invalid time order",
+  "FIT 文件中有明确的跑步和恢复分组": "The FIT file specifies work and recovery intervals",
+  "根据恢复标记或配速变化推测为间歇跑，仅用于分类。原文件没有完整分组": "Recovery markers or pace changes suggest intervals. The file has no complete interval groups",
+  "未识别到重复间歇，按 10 km 或 75 分钟区分长距离与轻松跑": "No repeated intervals detected. Long runs start at 10 km or 75 minutes",
+  "没有空余的开发者字段编号": "No free developer field index",
+  "此文件使用压缩速度距离字段，暂不支持修改配速": "Pace editing is unavailable for compressed speed and distance records",
+  "采样点缺少时间戳，无法同步距离": "Missing timestamps prevent distance updates",
+  "数据超出 FIT 字段范围": "Value outside the FIT field range",
+  "导出复核未通过": "Export verification failed",
+  "平均步幅复核未通过": "Average step length verification failed"
+};
+const t=key=>pick(key,Object.hasOwn(english,key)?english[key]:key);
+const patternText=value=>t(value).replace(/^(\d+) 组快跑$/,pick('$1 组快跑','$1 fast reps'));
+
+// Capture only the initial template. Imported names and user input never pass through translation.
+const labels=[];
+for(const el of document.querySelectorAll('title,body *:not(script)')){
+  for(const node of el.childNodes){
+    if(node.nodeType!==Node.TEXT_NODE)continue;
+    const key=node.data.trim();
+    if(Object.hasOwn(english,key))labels.push(()=>node.data=el.matches('.rangeLimits strong')?pick(key,'Reps'):t(key));
+  }
+  for(const attr of ['title','aria-label','placeholder']){
+    const key=el.getAttribute(attr);
+    if(key&&Object.hasOwn(english,key))labels.push(()=>el.setAttribute(attr,t(key)));
+  }
+}
+function setLanguage(){
+  document.documentElement.lang=language;
+  for(const update of labels)update();
+  document.getElementById('language').textContent=pick('English','简体中文');
+}

@@ -260,3 +260,36 @@ tr.targeted input[data-field=pace],tr.targeted input[data-field=speed]{border-co
  #fastPreview{font-size:11px}
 }
 @media(max-width:365px){.rangeLimits strong{display:none}.tableHead .ht{gap:4px}.rangeLimits input{width:36px}}
+
+#language{width:auto;padding:6px 10px;border:1px solid #ffffff38;color:#e1f6ef;margin:4px 8px}
+html:lang(en) .stat label{gap:4px;font-size:12px}
+html:lang(en) .activity b{font-size:14px}
+html:lang(en) .rangeRates input{min-width:65px}
+html:lang(en) .tools,html:lang(en) .ht{flex-wrap:wrap}
+html:lang(en) .tableBox th small{display:block;font-size:10px;color:#78858c}
+html:lang(en) .tableBox th{padding-block:6px}
+html:lang(en) .tableBox td:first-child{min-width:40px}
+@media(max-width:970px){
+  footer{display:flex;align-items:center;gap:10px}
+  footer button,#language{margin:0;width:auto;white-space:nowrap;padding:5px 8px}
+  nav{padding-bottom:34px}
+}
+@media(max-width:1170px){
+  html:lang(en) .stat label svg{display:none}
+}
+@media(max-width:720px){
+  html:lang(en) .tableBox td.spm:before{content:"Cadence "}
+  html:lang(en) .tableBox td.step:before{content:"Step "}
+  html:lang(en) .tableBox td:nth-child(3):before{content:"Time "}
+  html:lang(en) .tableBox td:nth-child(4):before{content:"Pace /km"}
+  html:lang(en) .tableBox td:nth-child(5):before{content:"Speed km/h"}
+  html:lang(en) .tableBox td:nth-child(10):before{content:"Lactate mmol/L"}
+  html:lang(en) .activity b{font-size:12px}
+  html:lang(en) .stat .delta{font-size:8px}
+}
+@media(max-width:410px){
+  html:lang(en) #add{font-size:12px;padding:0 7px}
+  html:lang(en) #add i,html:lang(en) .library i{display:none}
+  html:lang(en) aside{gap:6px}
+  html:lang(en) .tools button{padding-inline:6px}
+}
