@@ -2,11 +2,13 @@
 
 **🇺🇸 English** · [🇨🇳 简体中文](README.zh-CN.md)
 
+Edit treadmill FIT files directly in your browser. Free, private, and offline-ready. 👇
+
+🔗 [chenjking.github.io/FITlab/](https://chenjking.github.io/FITlab/)
+
 Correct a treadmill run using the speed you actually ran. FITlab updates pace, distance and step length for the reps you choose, keeps recovery laps intact and lets you log blood lactate after each effort.
 
-**[Open FITlab](https://chenjking.github.io/FITlab/)** · [Download the offline editor](https://github.com/ChenJKing/FITlab/raw/refs/heads/main/FITlab.html)
-
-FITlab runs in your browser. Your FIT files stay on your device. For offline use, open the downloaded `FITlab.html` in Chrome. No installation or account is required.
+Your FIT files stay on your device. For offline use, [download the editor](https://github.com/ChenJKing/FITlab/raw/refs/heads/main/FITlab.html) and open `FITlab.html` in Chrome. No installation or account is required.
 
 On first use, FITlab opens in Simplified Chinese if your browser language is Chinese, and in English otherwise. The button beside **Help** switches languages and remembers your preference.
 
